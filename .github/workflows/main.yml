@@ -1,0 +1,48 @@
+name: Build APKs
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Hani APK
+        if: hashFiles('Hani-Android.zip') != ''
+        run: |
+          unzip -o Hani-Android.zip
+          cd Hani-Android
+          gradle assembleDebug
+
+      - name: Upload Hani APK
+        if: hashFiles('Hani-Android.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hani-APK
+          path: Hani-Android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Build Social Downloader APK
+        if: hashFiles('SocialDownloader-Android.zip') != ''
+        run: |
+          unzip -o SocialDownloader-Android.zip
+          cd SocialDownloader-Android
+          gradle assembleDebug
+
+      - name: Upload Social Downloader APK
+        if: hashFiles('SocialDownloader-Android.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: SocialDownloader-APK
+          path: SocialDownloader-Android/app/build/outputs/apk/debug/app-debug.apk
